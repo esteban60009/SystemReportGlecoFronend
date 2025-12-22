@@ -1,0 +1,41 @@
+**** CARACTERISTICAS DE FUNCIONES DE LA APLICACION ****
+1. Login para usuario
+2. Seccionar los documentos por colores
+3. Poner estatus en tiempo real
+4. Geolocalizacion para unidades en tiempo presencial esto para habilitar botones.
+5. Que sea para telefono
+6. Reporte editable 
+ 8. Anexos con titulos (Imagenes, pdfs, etc)
+9. Habilitar tipos de equipos para la adecuacion de reportes al mismo en los titulos de los Anexos
+10. Que saber la ubicacion de las unidades y el usuario seleccionar dicha ubicacion se realizarra un calculo para el tiempo estimado de llegada y de esta manera poner activar el cambio de estatus al estar cerca de la ubicacion
+11. Implementacion de kpis(estadisticas de ingenieros de servicio)
+12. ****REPORTE DE VALIDACION Y RETORNO DE EQUIPOS NO ES NECESARIO LA Geolocalizacion**** (PROCESO DE SEGUIMIENTO ENTRE INGENIEROS)
+13. SEGUIENTO DE REPORTE (EL QUE FINALIZA ES EL QUE CONTARIA PARA LOS KPIS 2,4,5)
+14.- ENCUESTAS DE SATISFACCION QR. REALIZAR GRAFICAS CON EL PORCENTAJE TANTO PARA INGENIEROS, GENERAL MEDIA POR RENDIMIENTO, ETC
+15.- AGREGAR APARTADO PARA AGREGAR REPORTE AL REPORTE DE MANTENIMIENTO PREVENTIDO
+16.- AGREGAR APARTADO DE SERVICIO DE PROVEEDOR
+17.- ANEXOS POR EQUIPO OPCIONALES
+18.- Incluir mas estatus para no influir en kpis de Area 
+
+
+carpetas
+ingenieria
+    mes
+        David
+            tipodeservicio_2025-16-12
+        Daniel
+            tipo_2025-16-12
+
+*** FUNCIONES VISUALES DE LA APLICACION 
+BACKEND
+    LOGIN
+    BASE DE DATOS
+    
+
+FRONTEND
+1 HEADER
+    LOGO
+    INICIO    
+2 BODY
+
+3 FOOTEER
