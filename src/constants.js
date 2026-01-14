@@ -1,16 +1,20 @@
 // Constantes del sistema
 export const STATUS_OPTIONS = [
   { value: "pendiente", label: "Pendiente" },
+  { value: "en_espera_pieza", label: "En espera de pieza" },
   { value: "en_ruta", label: "En ruta" },
   { value: "en_sitio", label: "En sitio" },
+  { value: "en_espera_firma", label: "En espera de firma" },
   { value: "cerrado", label: "Cerrado" },
 ];
 
 export const STATUS_COLORS = {
-  pendiente: "#f97316", // naranja
-  en_ruta: "#fbbf24", // ámbar
-  en_sitio: "#22c55e", // verde
-  cerrado: "#6b7280", // gris
+  pendiente: "#f97316",
+  en_espera_pieza: "#8b5cf6",
+  en_ruta: "#fbbf24",
+  en_sitio: "#22c55e",
+  en_espera_firma: "#ec4899",
+  cerrado: "#6b7280",
 };
 
 export const EQUIPMENT_TYPES = [

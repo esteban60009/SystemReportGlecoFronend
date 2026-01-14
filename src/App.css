@@ -847,28 +847,28 @@ body {
 }
 
 .arrival-message {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+  gap: 12px;
+  padding: 16px;
+  background-color: #dcfce7; /* Verde claro */
+  border: 1px solid #86efac;
   border-radius: 8px;
-  border: 1px solid #10b981;
+  margin-top: 16px;
 }
 
 .arrival-icon {
-  font-size: 2rem;
+  font-size: 1.5rem;
 }
 
 .arrival-title {
   font-weight: 600;
-  color: #065f46;
+  color: #166534; /* Verde oscuro */
 }
 
 .arrival-subtitle {
   font-size: 0.875rem;
-  color: #047857;
+  color: #4d7c0f;
 }
 
 .distance-note {
@@ -1924,4 +1924,794 @@ body {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+/* Estilos para métricas */
+.metric-card {
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1) !important;
+}
+
+/* Mejoras para móviles */
+@media (max-width: 768px) {
+  .gps-metrics {
+    padding: 15px !important;
+  }
+  
+  .metric-card {
+    padding: 12px !important;
+  }
+}
+
+/* Estilos para iOS específicos */
+@supports (-webkit-touch-callout: none) {
+  .gps-panel {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Mensaje de permisos */
+.permission-notice {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #fbbf24;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 15px 0;
+}
+
+.permission-notice h4 {
+  color: #92400e;
+  margin-top: 0;
+}
+
+.permission-notice ul {
+  padding-left: 20px;
+  color: #78350f;
+}
+
+.permission-notice li {
+  margin-bottom: 5px;
+}
+/* Estilos para los nuevos componentes y mejoras */
+
+/* Panel de permisos */
+.permission-notice {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+}
+
+.permission-notice h4 {
+  color: white;
+  margin-bottom: 0.5rem;
+}
+
+.permission-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.permission-error {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin: 1rem 0;
+  border-left: 3px solid #ff6b6b;
+}
+
+.mobile-instructions {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.instructions-content {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+/* Mejoras para la dirección */
+.address-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.address-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.address-icon {
+  background: #3b82f6;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.address-details {
+  flex: 1;
+}
+
+.address-text-main {
+  font-size: 0.95rem;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+.address-time {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 0.25rem;
+}
+
+/* Indicador de movimiento */
+.movement-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  margin-top: 0.75rem;
+  color: #166534;
+  font-size: 0.875rem;
+}
+
+.pulse {
+  width: 8px;
+  height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.7; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Progress steps para 6 pasos */
+.progress-steps {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 2rem 0;
+  padding: 0 1rem;
+}
+
+.progress-line {
+  position: absolute;
+  top: 15px;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  background: #e5e7eb;
+  z-index: 1;
+}
+
+.step-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.step-circle {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+  border: 2px solid #e5e7eb;
+  background: white;
+}
+
+.step-circle.current {
+  border-color: #3b82f6;
+  background: #3b82f6;
+  color: white;
+}
+
+.step-circle.completed {
+  border-color: #10b981;
+  background: #10b981;
+  color: white;
+}
+
+.step-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+  text-align: center;
+  max-width: 80px;
+}
+
+/* Estados */
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.5rem;
+}
+
+.status-en_espera_pieza {
+  background: #f3e8ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+}
+
+.status-en_espera_firma {
+  background: #fce7f3;
+  color: #db2777;
+  border: 1px solid #fbcfe8;
+}
+
+/* Checkbox field */
+.checkbox-field {
+  margin: 1rem 0;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.checkbox-description {
+  display: block;
+  margin-top: 0.25rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+/* Info notice */
+.info-notice {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.notice-icon {
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.notice-content {
+  flex: 1;
+  font-size: 0.875rem;
+}
+
+/* Field group */
+.field-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .field-group {
+    grid-template-columns: 1fr;
+  }
+  
+  .permission-actions {
+    flex-direction: column;
+  }
+  
+  .progress-steps {
+    padding: 0 0.5rem;
+  }
+  
+  .step-label {
+    font-size: 0.7rem;
+    max-width: 70px;
+  }
+}
+
+/* Action buttons */
+.action-buttons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+/* Completion card */
+.completion-card {
+  text-align: center;
+  padding: 2rem;
+}
+
+.completion-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.completion-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #1f2937;
+}
+
+.completion-message {
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+}
+/* Asegurar que los iconos tengan contenido y sean visibles */
+.address-icon,
+.destination-icon,
+.gps-icon,
+.notice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  font-size: 1.2rem;
+}
+
+/* Evitar que los iconos vacíos causen espacios en blanco */
+.address-icon:empty,
+.destination-icon:empty,
+.gps-icon:empty,
+.notice-icon:empty {
+  display: none;
+}
+
+/* Estilos para el estado de ubicación */
+.gps-status-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gps-status-active .icon {
+  font-size: 1rem;
+}
+
+/* Mejorar la visibilidad del contenido de dirección */
+.address-text,
+.address-text-main {
+  color: #1f2937; /* Gris oscuro para mejor contraste */
+  line-height: 1.4;
+}
+
+/* Asegurar que las cajas de dirección tengan contenido visible */
+.address-box {
+  background-color: #f9fafb; /* Fondo gris claro */
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+}
+
+.address-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Indicador de movimiento */
+.movement-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px;
+  background-color: #fef3c7; /* Amarillo claro */
+  border-radius: 4px;
+  font-size: 0.875rem;
+  color: #92400e;
+}
+
+.pulse {
+  width: 10px;
+  height: 10px;
+  background-color: #f59e0b;
+  border-radius: 50%;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+}
+/* ==================== ESTILOS PARA SEGUIMIENTO GPS ==================== */
+
+/* Contenedor principal mejorado */
+.gps-panel {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+/* Encabezado GPS */
+.gps-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.gps-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 4px;
+}
+
+.gps-subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.gps-active-badge {
+  background-color: #10b981;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Caja de dirección mejorada */
+.address-box {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.address-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.address-icon {
+  font-size: 1.5rem;
+  color: #3b82f6;
+  flex-shrink: 0;
+}
+
+.address-details {
+  flex: 1;
+  min-width: 0; /* Evita que el texto se salga */
+}
+
+.address-text-main {
+  font-size: 0.95rem;
+  color: #1f2937;
+  line-height: 1.5;
+  word-break: break-word; /* Rompe palabras largas */
+  overflow-wrap: break-word; /* Asegura que el texto no se salga */
+  margin-bottom: 4px;
+}
+
+.address-time {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+/* Historial de ubicaciones */
+.location-history {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.history-header {
+  margin-bottom: 12px;
+}
+
+.history-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 4px;
+}
+
+.history-subtitle {
+  font-size: 0.875rem;
+  color: #6b7280;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  border-left: 3px solid #3b82f6;
+}
+
+.history-address {
+  font-size: 0.875rem;
+  color: #374151;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 8px;
+}
+
+.history-time {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+/* Métricas GPS */
+.gps-metrics {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 16px;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.metric-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.metric-note {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin: 8px 0;
+}
+
+/* Mensaje de llegada */
+.arrival-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  border: 2px solid #86efac;
+  border-radius: 10px;
+  margin-top: 16px;
+  animation: pulse-border 2s infinite;
+}
+
+.arrival-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.arrival-title {
+  font-weight: 700;
+  color: #166534;
+  font-size: 1rem;
+}
+
+.arrival-subtitle {
+  font-size: 0.875rem;
+  color: #4d7c0f;
+}
+
+@keyframes pulse-border {
+  0% { border-color: #86efac; }
+  50% { border-color: #4ade80; }
+  100% { border-color: #86efac; }
+}
+
+.distance-note {
+  text-align: center;
+  font-size: 0.875rem;
+  color: #6b7280;
+  padding: 12px;
+  background-color: #fef3c7;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+/* Info del destino mejorada */
+.destination-info {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.destination-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.destination-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.destination-details {
+  flex: 1;
+  min-width: 0; /* Previene que el texto se salga */
+}
+
+.destination-name {
+  font-weight: 600;
+  color: #0369a1;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.destination-location {
+  color: #475569;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.destination-status {
+  margin-top: 8px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Estilos responsivos */
+@media (max-width: 768px) {
+  .card {
+    margin: 0;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+  
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .address-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .address-icon {
+    align-self: center;
+  }
+  
+  .history-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .history-address {
+    white-space: normal;
+    text-overflow: initial;
+  }
+}
+
+/* Scroll mejorado para toda la aplicación */
+.app-main {
+  max-height: calc(100vh - 80px); /* Altura total menos header */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+  padding: 20px;
+  scroll-behavior: smooth;
+}
+
+/* Eliminar scrollbars feos */
+.app-main::-webkit-scrollbar {
+  width: 8px;
+}
+
+.app-main::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.app-main::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.app-main::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }

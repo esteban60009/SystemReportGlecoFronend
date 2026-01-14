@@ -1,17 +1,6 @@
-// utils.js - VERSIÓN CON API KEY DIRECTA
+// utils.js - Versión mejorada
 import { haversineDistanceMeters } from "./constants";
 
-// API Key directa - temporal mientras solucionamos el .env
-
-const OPENCAGE_LIMIT = 1;
-const OPENCAGE_LANGUAGE = "es";
-// Reemplaza la línea con la API key directa
-const OPENCAGE_API_KEY = process.env.REACT_APP_OPENCAGE_API_KEY;
-
-// Agrega validación
-if (!OPENCAGE_API_KEY || OPENCAGE_API_KEY === 'tu_api_key_aquí') {
-  console.error('⚠️ API Key de OpenCage no configurada. Usa .env file.');
-}
 export const formatDateTime = (isoString) => {
   if (!isoString) return "No disponible";
   try {
@@ -37,38 +26,31 @@ export const formatSize = (bytes) => {
   return `${size.toFixed(1)} ${units[i]}`;
 };
 
+// Función mejorada para obtener dirección
 export const getAddressFromCoords = async (lat, lng) => {
   if (!lat || !lng) {
     return "Coordenadas no disponibles";
   }
 
   try {
+    // Primero intentar con Nominatim (gratuito)
     const response = await fetch(
-      `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${OPENCAGE_API_KEY}&language=${OPENCAGE_LANGUAGE}&limit=${OPENCAGE_LIMIT}&pretty=1`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=es`
     );
     
-    if (!response.ok) {
-      console.warn(`Error HTTP ${response.status} de OpenCage`);
-      return getFallbackAddress(lat, lng);
+    if (response.ok) {
+      const data = await response.json();
+      if (data.display_name) {
+        return data.display_name;
+      }
     }
     
-    const data = await response.json();
-    
-    if (data.results && data.results.length > 0) {
-      const result = data.results[0];
-      return result.formatted || result.formatted_address || `Coordenadas: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
-    }
-    
-    return getFallbackAddress(lat, lng);
-    
+    // Fallback a coordenadas formateadas
+    return `Ubicación: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   } catch (error) {
-    console.warn("Error obteniendo dirección de OpenCage, usando fallback:", error.message);
-    return getFallbackAddress(lat, lng);
+    console.warn("Error obteniendo dirección:", error.message);
+    return `Coordenadas: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
   }
-};
-
-const getFallbackAddress = (lat, lng) => {
-  return `Ubicación: ${lat?.toFixed(4)}, ${lng?.toFixed(4)}`;
 };
 
 export const getCoordsFromAddress = async (address) => {
@@ -79,23 +61,21 @@ export const getCoordsFromAddress = async (address) => {
 
   try {
     const response = await fetch(
-      `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(address.trim())}&key=${OPENCAGE_API_KEY}&language=es&limit=1`
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address.trim())}&limit=1&accept-language=es`
     );
     
     if (!response.ok) {
-      console.warn(`Error HTTP ${response.status} geocodificando dirección`);
       return null;
     }
     
     const data = await response.json();
     
-    if (data.results && data.results.length > 0) {
-      const result = data.results[0];
+    if (data && data.length > 0) {
       return {
-        lat: result.geometry.lat,
-        lng: result.geometry.lng,
-        address: result.formatted,
-        confidence: result.confidence
+        lat: parseFloat(data[0].lat),
+        lng: parseFloat(data[0].lon),
+        address: data[0].display_name,
+        confidence: 1
       };
     }
     
@@ -105,6 +85,21 @@ export const getCoordsFromAddress = async (address) => {
     console.warn("Error convirtiendo dirección a coordenadas:", error.message);
     return null;
   }
+};
+
+// Función para obtener instrucciones móviles
+export const getMobileLocationInstructions = () => {
+  const userAgent = navigator.userAgent;
+  
+  if (/iPad|iPhone|iPod/.test(userAgent)) {
+    return 'Para habilitar ubicación en iOS:\n1. Ve a Ajustes > Safari\n2. Desplaza a Ubicación\n3. Selecciona "Permitir" o "Preguntar"';
+  }
+  
+  if (/Android/.test(userAgent)) {
+    return 'Para habilitar ubicación en Android:\n1. Ve a Configuración > Ubicación\n2. Activa la ubicación\n3. En Chrome/Safari, acepta el permiso';
+  }
+  
+  return 'Habilita la ubicación en los ajustes de tu navegador.';
 };
 
 export const getDistanceAndDuration = async (origin, destination, mode = "driving") => {
@@ -150,7 +145,7 @@ export const getDistanceAndDuration = async (origin, destination, mode = "drivin
     };
     
   } catch (error) {
-    console.warn("Error calculando ruta, usando cálculo simple:", error.message);
+    console.warn("Error calculando ruta:", error.message);
     
     if (typeof destination !== "string" && destination && destination.lat && destination.lng) {
       const distance = haversineDistanceMeters(origin.lat, origin.lng, destination.lat, destination.lng);
