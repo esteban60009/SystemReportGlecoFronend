@@ -1,3 +1,4 @@
+
 // Constantes del sistema
 export const STATUS_OPTIONS = [
   { value: "pendiente", label: "Pendiente" },

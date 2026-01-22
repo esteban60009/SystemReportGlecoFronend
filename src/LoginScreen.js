@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import "./App.css";
 import { useResponsive } from './Funciones/useResponsive';
@@ -11,7 +12,6 @@ const LoginScreen = ({ onLogin }) => {
   const [loading, setLoading] = useState(false);
   const [viewportHeight, setViewportHeight] = useState(window.innerHeight);
 
-  // Ajustar altura para dispositivos móviles
   useEffect(() => {
     const handleResize = () => {
       setViewportHeight(window.innerHeight);
@@ -21,11 +21,27 @@ const LoginScreen = ({ onLogin }) => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const sanitizeInput = (input) => {
+    if (typeof input !== 'string') return '';
+    return input
+      .trim()
+      .replace(/[<>]/g, '')
+      .substring(0, 50);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!username.trim() || !password.trim()) {
-      setError("Ingresa usuario y contraseña.");
+    const safeUsername = sanitizeInput(username);
+    const safePassword = sanitizeInput(password);
+
+    if (!safeUsername || !safePassword) {
+      setError("Ingresa usuario y contraseña válidos.");
+      return;
+    }
+
+    if (safePassword.length < 3) {
+      setError("La contraseña debe tener al menos 3 caracteres.");
       return;
     }
 
@@ -34,7 +50,7 @@ const LoginScreen = ({ onLogin }) => {
 
     const user = {
       userId: `user-${Date.now()}`,
-      username: username.trim(),
+      username: safeUsername,
       role,
       token: "fake-jwt-token"
     };
@@ -83,6 +99,7 @@ const LoginScreen = ({ onLogin }) => {
                 autoComplete="username"
                 disabled={loading}
                 className={isMobile ? "mobile-input" : ""}
+                maxLength={50}
               />
             </label>
 
@@ -96,6 +113,7 @@ const LoginScreen = ({ onLogin }) => {
                 autoComplete="current-password"
                 disabled={loading}
                 className={isMobile ? "mobile-input" : ""}
+                maxLength={50}
               />
             </label>
 

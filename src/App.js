@@ -1,4 +1,5 @@
-import React, { useMemo, useState, useEffect, useCallback } from "react";
+
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import "./App.css";
 import LoginScreen from "./LoginScreen";
 import { 
@@ -8,9 +9,10 @@ import {
   REPORT_TYPES,
   haversineDistanceMeters 
 } from "./constants";
-import { formatDateTime, formatSize, getAddressFromCoords, getCoordsFromAddress, getDistanceAndDuration, getMobileLocationInstructions } from "./utils";
+import { formatDateTime, getAddressFromCoords, getCoordsFromAddress, getDistanceAndDuration } from "./utils";
 import { useResponsive } from './Funciones/useResponsive';
 import useReportsManagement from './Funciones/useReportsManagement';
+import MapTracking from "./Componentes/MapTracking";
 
 // ==================== COMPONENTES NUEVOS ====================
 
@@ -287,58 +289,6 @@ function EsperaFirmaForm({
 
 // ==================== COMPONENTES EXISTENTES ACTUALIZADOS ====================
 
-function GPSPermissionRequest({ onGrant, onDeny, isMobile, gpsError }) {
-  const [showInstructions, setShowInstructions] = useState(false);
-
-  return (
-    <div className="permission-notice">
-      <h4> Permiso de Ubicación</h4>
-      <p>Para el seguimiento GPS, necesitamos acceso a tu ubicación.</p>
-      
-      {gpsError && (
-        <div className="error-message permission-error">
-          {gpsError}
-        </div>
-      )}
-      
-      <div className="permission-actions">
-        <button 
-          className="button button-primary"
-          onClick={onGrant}
-        >
-          Permitir Ubicación
-        </button>
-        <button 
-          className="button button-ghost"
-          onClick={onDeny}
-        >
-          Continuar Sin GPS
-        </button>
-      </div>
-      
-      {isMobile && (
-        <div className="mobile-instructions">
-          <button
-            type="button"
-            className="button button-text small"
-            onClick={() => setShowInstructions(!showInstructions)}
-          >
-            {showInstructions ? "Ocultar instrucciones" : "Mostrar instrucciones"}
-          </button>
-          
-          {showInstructions && (
-            <div className="instructions-content">
-              <p><strong>En iOS:</strong> Ajustes → Safari → Ubicación → Permitir</p>
-              <p><strong>En Android:</strong> Configuración → Ubicación → Permitir para navegador</p>
-              <p><em>Nota: Debes aceptar el permiso cuando el navegador lo solicite.</em></p>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function FormularioInicial({ 
   institucion, 
   setInstitucion, 
@@ -352,11 +302,91 @@ function FormularioInicial({
 }) {
   const [error, setError] = useState("");
   const [showPiezaOption, setShowPiezaOption] = useState(false);
+  const [destinationCoords, setDestinationCoords] = useState(null);
+  const [distanceInfo, setDistanceInfo] = useState({ distance: null, eta: null });
+  const [arrivalRadius] = useState(100);
+  const [calculating, setCalculating] = useState(false);
+
+  const sanitizeInput = (input) => {
+    if (typeof input !== 'string') return '';
+    return input
+      .trim()
+      .replace(/[<>]/g, '')
+      .substring(0, 200);
+  };
+
+  const handleInputChange = (setter) => (e) => {
+    const sanitized = sanitizeInput(e.target.value);
+    setter(sanitized);
+  };
+
+  const calculateDistanceToDestination = useCallback(async (destAddress) => {
+    if (!gpsPosition || !destAddress.trim()) {
+      setDistanceInfo({ distance: null, eta: null });
+      return;
+    }
+
+    setCalculating(true);
+    
+    try {
+      const destCoords = await getCoordsFromAddress(destAddress);
+      
+      if (!destCoords) {
+        setDistanceInfo({ 
+          distance: null, 
+          eta: null
+        });
+        return;
+      }
+
+      setDestinationCoords(destCoords);
+
+      const distance = haversineDistanceMeters(
+        gpsPosition.lat,
+        gpsPosition.lng,
+        destCoords.lat,
+        destCoords.lng
+      );
+
+      const avgSpeedMps = 13.9;
+      const etaSeconds = distance / avgSpeedMps;
+      const etaMinutes = Math.max(1, Math.round(etaSeconds / 60));
+
+      setDistanceInfo({
+        distance,
+        eta: etaMinutes
+      });
+
+    } catch (error) {
+      console.error("Error calculando distancia:", error);
+      setDistanceInfo({ 
+        distance: null, 
+        eta: null
+      });
+    } finally {
+      setCalculating(false);
+    }
+  }, [gpsPosition]);
+
+  useEffect(() => {
+    if (ubicacionUnidad.trim()) {
+      const timeoutId = setTimeout(() => {
+        calculateDistanceToDestination(ubicacionUnidad);
+      }, 1000);
+      
+      return () => clearTimeout(timeoutId);
+    } else {
+      setDistanceInfo({ distance: null, eta: null });
+    }
+  }, [ubicacionUnidad, calculateDistanceToDestination]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    if (!institucion.trim() || !ubicacionUnidad.trim()) {
+    const safeInstitucion = sanitizeInput(institucion);
+    const safeUbicacion = sanitizeInput(ubicacionUnidad);
+    
+    if (!safeInstitucion || !safeUbicacion) {
       setError("Ambos campos son obligatorios.");
       return;
     }
@@ -368,90 +398,144 @@ function FormularioInicial({
     
     setError("");
     
-    // Determinar qué paso seguir
     if (showPiezaOption) {
-      onStartService("en_espera_pieza");
+      onStartService("en_espera_pieza", destinationCoords);
     } else {
-      onStartService("en_ruta");
+      onStartService("en_ruta", destinationCoords);
     }
   };
 
-  const renderGPSStatus = () => {
-  if (gpsError) {
-    return (
-      <div className="error-message">
-        <strong>Error GPS:</strong> {gpsError}
-        <div className="gps-error-help">
-          <button
-            type="button"
-            className="button button-text small"
-            onClick={onRequestGPSPermission}
-          >
-            Reintentar
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (gpsPosition) {
-    return (
-      <div>
-        <div className="gps-header">
-          <div>
-            <div className="gps-status-active">
-              <span className="icon">📍</span> Ubicación activa
-            </div>
-            <div className="gps-time">
-              Actualizado: {new Date(gpsPosition.timestamp).toLocaleTimeString('es-MX')}
-            </div>
+  const renderDistanceInfo = () => {
+    if (!gpsPosition || !distanceInfo.distance || calculating) {
+      if (calculating && ubicacionUnidad.trim() && gpsPosition) {
+        return (
+          <div className="calculating-indicator">
+            <div className="spinner"></div>
+            <span>Calculando distancia...</span>
           </div>
-          <button
-            type="button"
-            className="button button-secondary small"
-            onClick={onRequestGPSPermission}
-          >
-            Actualizar
-          </button>
+        );
+      }
+      return null;
+    }
+
+    return (
+      <div className="distance-info-card">
+        <div className="distance-title">
+          <span className="distance-icon">📍</span>
+          DISTANCIA AL DESTINO
         </div>
         
-        <div className="address-box">
-          <div className="address-content">
-            <div className="address-icon">📍</div> {/* Añade icono aquí */}
-            <div className="address-details">
-              <div className="address-text">
-                <strong>Dirección:</strong> {gpsPosition.address || "Obteniendo dirección..."}
-              </div>
-            </div>
+        <div className="distance-metrics">
+          <div className="metric-item">
+            <div className="metric-value">{(distanceInfo.distance / 1000).toFixed(1)} km</div>
+            <div className="metric-label">Distancia</div>
           </div>
           
-          {gpsPosition.isMoving && (
-            <div className="movement-indicator">
-              <div className="pulse"></div>
-              <span>En movimiento - Seguimiento activo</span>
-            </div>
-          )}
+          <div className="metric-item">
+            <div className="metric-value">{distanceInfo.eta} min</div>
+            <div className="metric-label">Tiempo estimado</div>
+          </div>
+          
+          <div className="metric-item">
+            <div className="metric-value">{arrivalRadius} m</div>
+            <div className="metric-label">Radio de llegada</div>
+          </div>
         </div>
+        
+        <div className="distance-note">
+          <small>Cálculo estimado (línea recta)</small>
+        </div>
+        
+        {distanceInfo.distance <= arrivalRadius ? (
+          <div className="arrival-message success">
+            <span className="arrival-icon">✅</span>
+            <span>¡Estás dentro del radio de llegada! ({(distanceInfo.distance).toFixed(0)}m)</span>
+          </div>
+        ) : (
+          <div className="distance-notice">
+            Cambiará a "En sitio" cuando estés a {arrivalRadius}m del destino
+          </div>
+        )}
       </div>
     );
-  }
+  };
 
-  return (
-    <div className="gps-inactive">
-      <div className="gps-icon">📍</div>
-      <div className="gps-message">
-        La ubicación GPS se activará para trazabilidad del servicio
+  const renderGPSStatus = () => {
+    if (gpsError) {
+      return (
+        <div className="error-message">
+          <strong>Error GPS:</strong> {gpsError}
+          <div className="gps-error-help">
+            <button
+              type="button"
+              className="button button-text small"
+              onClick={onRequestGPSPermission}
+            >
+              Reintentar
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (gpsPosition) {
+      return (
+        <div>
+          <div className="gps-header">
+            <div>
+              <div className="gps-status-active">
+                <span className="icon">📍</span> Ubicación activa
+              </div>
+              <div className="gps-time">
+                Actualizado: {new Date(gpsPosition.timestamp).toLocaleTimeString('es-MX')}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="button button-secondary small"
+              onClick={onRequestGPSPermission}
+            >
+              Actualizar
+            </button>
+          </div>
+          
+          <div className="address-box">
+            <div className="address-content">
+              <div className="address-icon">📍</div>
+              <div className="address-details">
+                <div className="address-text">
+                  <strong>Dirección:</strong> {gpsPosition.address || "Obteniendo dirección..."}
+                </div>
+              </div>
+            </div>
+            
+            {gpsPosition.isMoving && (
+              <div className="movement-indicator">
+                <div className="pulse"></div>
+                <span>En movimiento - Seguimiento activo</span>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="gps-inactive">
+        <div className="gps-icon">📍</div>
+        <div className="gps-message">
+          La ubicación GPS se activará para trazabilidad del servicio
+        </div>
+        <button
+          type="button"
+          className="button button-primary"
+          onClick={onRequestGPSPermission}
+        >
+          Activar Ubicación GPS
+        </button>
       </div>
-      <button
-        type="button"
-        className="button button-primary"
-        onClick={onRequestGPSPermission}
-      >
-        Activar Ubicación GPS
-      </button>
-    </div>
-  );
-};
+    );
+  };
 
   return (
     <div className="card">
@@ -467,7 +551,7 @@ function FormularioInicial({
             type="text"
             placeholder="Ej: Hospital General, Clínica..."
             value={institucion}
-            onChange={(e) => setInstitucion(e.target.value)}
+            onChange={handleInputChange(setInstitucion)}
             maxLength={200}
             autoComplete="organization"
           />
@@ -477,13 +561,15 @@ function FormularioInicial({
           <span>Ubicación de la Unidad *</span>
           <input
             type="text"
-            placeholder="Ej: Torre Norte, 3er piso, Consultorio 302..."
+            placeholder="Ej: C. del Hospital, Centro Cívico, 21000 Mexicali, B.C"
             value={ubicacionUnidad}
-            onChange={(e) => setUbicacionUnidad(e.target.value)}
+            onChange={handleInputChange(setUbicacionUnidad)}
             maxLength={200}
             autoComplete="street-address"
           />
         </div>
+
+        {renderDistanceInfo()}
 
         <div className="field">
           <span>Tipo de Servicio</span>
@@ -511,7 +597,7 @@ function FormularioInicial({
         </div>
 
         <div className="gps-panel">
-          <h3 className="gps-title">  Ubicación Actual</h3>
+          <h3 className="gps-title"> Ubicación Actual</h3>
           {renderGPSStatus()}
         </div>
 
@@ -580,7 +666,6 @@ function SeguimientoGPS({
   const [locationHistory, setLocationHistory] = useState([]);
   const [calculationType, setCalculationType] = useState("ESTIMADO");
 
-  // Configuración actualizada con 6 pasos
   const stepConfig = [
     { key: "inicial", label: "Registro", number: "1" },
     { key: "en_espera_pieza", label: "Espera Pieza", number: "2" },
@@ -590,10 +675,8 @@ function SeguimientoGPS({
     { key: "cerrado", label: "Completado", number: "6" }
   ];
 
-  // Determinar si mostrar métricas GPS
   const shouldShowGPSTracking = ["en_ruta", "en_sitio"].includes(reportStep);
 
-  // Guardar historial de ubicaciones
   useEffect(() => {
     if (gpsPosition && shouldShowGPSTracking) {
       const newLocation = {
@@ -609,7 +692,6 @@ function SeguimientoGPS({
     }
   }, [gpsPosition, reportStep, shouldShowGPSTracking]);
 
-  // Calcular distancia y ETA
   useEffect(() => {
     if (shouldShowGPSTracking && gpsPosition && destinationCoords) {
       const calculateMetrics = async () => {
@@ -624,7 +706,6 @@ function SeguimientoGPS({
           setEta(Math.round(metrics.duration.value / 60));
           setCalculationType(metrics.status);
           
-          // Verificar si llegó al destino
           if (metrics.distance.value <= arrivalRadius && reportStep === "en_ruta") {
             onArrival();
           }
@@ -706,6 +787,14 @@ function SeguimientoGPS({
     );
   };
 
+  const memoizedProgressSteps = useMemo(() => (
+    <ProgressSteps 
+      currentStep={reportStep} 
+      steps={stepConfig}
+      isMobile={isMobile}
+    />
+  ), [reportStep, isMobile]);
+
   return (
     <div className="card">
       <div className="card-header-responsive">
@@ -728,11 +817,7 @@ function SeguimientoGPS({
         </button>
       </div>
 
-      <ProgressSteps 
-        currentStep={reportStep} 
-        steps={stepConfig}
-        isMobile={isMobile}
-      />
+      {memoizedProgressSteps}
 
       <div className="destination-info">
         <div className="destination-content">
@@ -748,6 +833,24 @@ function SeguimientoGPS({
           </div>
         </div>
       </div>
+
+      {/* MAPA EN TIEMPO REAL */}
+      {(reportStep === "en_ruta" || reportStep === "en_sitio") && (
+        <div className="map-section">
+          <h3 className="map-title">📍 Mapa de Ruta</h3>
+          <MapTracking
+            currentPosition={gpsPosition}
+            destination={destinationCoords ? {
+              lat: destinationCoords.lat,
+              lng: destinationCoords.lng,
+              address: ubicacionUnidad
+            } : null}
+            arrivalRadius={arrivalRadius}
+            height={isMobile ? 300 : 400}
+            showRoute={reportStep === "en_ruta"}
+          />
+        </div>
+      )}
 
       {shouldShowGPSTracking && (
         <>
@@ -880,12 +983,10 @@ function useGPSTracking() {
     setGpsError("");
 
     try {
-      // Detectar si es dispositivo móvil
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       const isAndroid = /Android/.test(navigator.userAgent);
       const isMobileDevice = isIOS || isAndroid;
       
-      // Opciones optimizadas para dispositivos
       const options = {
         enableHighAccuracy: true,
         timeout: isIOS ? 10000 : 15000,
@@ -900,7 +1001,6 @@ function useGPSTracking() {
       const positionData = await processPosition(position);
       setGpsPosition(positionData);
 
-      // Configuración de watch optimizada
       const watchOptions = {
         enableHighAccuracy: true,
         timeout: isIOS ? 15000 : 20000,
@@ -991,16 +1091,13 @@ function useGPSTracking() {
 function MainApp({ authUser, onLogout }) {
   const { isMobile } = useResponsive();
   
-  // Estados principales
   const [reportStep, setReportStep] = useState("inicial");
   const [institucion, setInstitucion] = useState("");
   const [ubicacionUnidad, setUbicacionUnidad] = useState("");
   const [destinationCoords, setDestinationCoords] = useState(null);
   const [arrivalRadius] = useState(100);
   const [piezaInfo, setPiezaInfo] = useState(null);
-  const [firmaInfo, setFirmaInfo] = useState(null);
   
-  // Hooks personalizados
   const {
     gpsPosition,
     gpsError,
@@ -1025,44 +1122,222 @@ function MainApp({ authUser, onLogout }) {
     updateReport
   } = useReportsManagement([]);
 
-  const handleStartService = useCallback(async (initialStep = "en_ruta") => {
+  const validateCoordinates = (lat, lng) => {
+    if (lat === null || lng === null) return false;
+    if (typeof lat !== 'number' || typeof lng !== 'number') return false;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return false;
+    return true;
+  };
+
+  const sanitizeInput = (input) => {
+    if (typeof input !== 'string') return '';
+    return input
+      .trim()
+      .replace(/[<>]/g, '')
+      .substring(0, 200);
+  };
+
+  const handleStatusChange = (reportId, newStatus) => {
+    updateReport(reportId, { 
+      estatus: newStatus,
+      etapaActual: newStatus
+    });
+  };
+
+  const calcularDuracion = (fechaInicio, fechaFin = null) => {
+    const inicio = new Date(fechaInicio);
+    const fin = fechaFin ? new Date(fechaFin) : new Date();
+    
+    const diffMs = fin - inicio;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+    
+    if (diffDays > 0) {
+      return `${diffDays}d ${diffHours % 24}h`;
+    } else if (diffHours > 0) {
+      return `${diffHours}h ${diffMins % 60}m`;
+    } else {
+      return `${diffMins}m`;
+    }
+  };
+
+  const ReportDetails = ({ report }) => {
+    const [newStatus, setNewStatus] = useState(report.estatus);
+    
+    return (
+      <div className="report-details">
+        <div className="details-grid">
+          <div className="detail-section">
+            <h4 className="detail-title">📋 Información del Servicio</h4>
+            <div className="detail-row">
+              <span className="detail-label">Institución:</span>
+              <span className="detail-value">{report.institucion || "No especificada"}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Ubicación:</span>
+              <span className="detail-value">{report.ubicacionUnidad || "No especificada"}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Tipo de Equipo:</span>
+              <span className="detail-value">
+                {EQUIPMENT_TYPES.find(e => e.value === report.tipoEquipo)?.label || "General"}
+              </span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Tipo de Servicio:</span>
+              <span className="detail-value">
+                {REPORT_TYPES.find(r => r.value === report.tipoReporte)?.label || "Instalación"}
+              </span>
+            </div>
+          </div>
+          
+          <div className="detail-section">
+            <h4 className="detail-title">📍 Información de Ubicación</h4>
+            <div className="detail-row">
+              <span className="detail-label">Destino:</span>
+              <span className="detail-value">
+                {report.latDestino && report.lngDestino 
+                  ? `${report.latDestino.toFixed(6)}, ${report.lngDestino.toFixed(6)}`
+                  : "No registrada"}
+              </span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Radio de llegada:</span>
+              <span className="detail-value">{report.radioDestino || 100} m</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Ubicación inicio:</span>
+              <span className="detail-value">
+                {report.ubicacionInicio?.address || "No registrada"}
+              </span>
+            </div>
+          </div>
+          
+          <div className="detail-section">
+            <h4 className="detail-title">⏰ Información de Tiempo</h4>
+            <div className="detail-row">
+              <span className="detail-label">Fecha de Registro:</span>
+              <span className="detail-value">{formatDateTime(report.fechaRegistro)}</span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Fecha de Completado:</span>
+              <span className="detail-value">
+                {report.fechaCompletado ? formatDateTime(report.fechaCompletado) : "En proceso"}
+              </span>
+            </div>
+            <div className="detail-row">
+              <span className="detail-label">Duración:</span>
+              <span className="detail-value">
+                {calcularDuracion(report.fechaRegistro, report.fechaCompletado)}
+              </span>
+            </div>
+          </div>
+          
+          {report.piezaInfo && (
+            <div className="detail-section">
+              <h4 className="detail-title">🔧 Información de Pieza Pendiente</h4>
+              <div className="detail-row">
+                <span className="detail-label">Código:</span>
+                <span className="detail-value">{report.piezaInfo.codigo}</span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Descripción:</span>
+                <span className="detail-value">{report.piezaInfo.descripcion}</span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Proveedor:</span>
+                <span className="detail-value">{report.piezaInfo.proveedor}</span>
+              </div>
+              <div className="detail-row">
+                <span className="detail-label">Fecha Estimada:</span>
+                <span className="detail-value">{report.piezaInfo.fechaEstimada}</span>
+              </div>
+            </div>
+          )}
+          
+          <div className="detail-section full-width">
+            <h4 className="detail-title">⚙️ Cambiar Estado del Servicio</h4>
+            <div className="status-change-container">
+              <select
+                value={newStatus}
+                onChange={(e) => setNewStatus(e.target.value)}
+                className="status-select"
+              >
+                {STATUS_OPTIONS.map(status => (
+                  <option key={status.value} value={status.value}>
+                    {status.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="button button-primary small"
+                onClick={() => {
+                  handleStatusChange(report.id, newStatus);
+                  alert(`Estado cambiado a: ${STATUS_OPTIONS.find(s => s.value === newStatus)?.label}`);
+                }}
+                disabled={newStatus === report.estatus}
+              >
+                Actualizar Estado
+              </button>
+            </div>
+            <small className="detail-note">
+              <em>Nota: Esto es para pruebas. En producción, los estados cambian automáticamente.</em>
+            </small>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const handleStartService = useCallback(async (initialStep = "en_ruta", destCoords = null) => {
     try {
-      let destCoords;
+      const safeInstitucion = sanitizeInput(institucion);
+      const safeUbicacion = sanitizeInput(ubicacionUnidad);
       
-      if (ubicacionUnidad.trim()) {
-        const geocoded = await getCoordsFromAddress(ubicacionUnidad);
-        
+      if (!safeInstitucion || !safeUbicacion) {
+        alert("Por favor ingresa datos válidos para institución y ubicación");
+        return;
+      }
+      
+      let finalDestCoords = destCoords;
+      
+      if (!finalDestCoords && safeUbicacion.trim()) {
+        const geocoded = await getCoordsFromAddress(safeUbicacion);
         if (geocoded) {
-          destCoords = { lat: geocoded.lat, lng: geocoded.lng };
-        } else {
-          destCoords = {
-            lat: gpsPosition ? gpsPosition.lat + 0.01 : 19.4326,
-            lng: gpsPosition ? gpsPosition.lng + 0.01 : -99.1332
-          };
+          finalDestCoords = { lat: geocoded.lat, lng: geocoded.lng };
         }
-      } else {
-        destCoords = {
+      }
+      
+      if (!finalDestCoords) {
+        finalDestCoords = {
           lat: gpsPosition ? gpsPosition.lat + 0.01 : 19.4326,
           lng: gpsPosition ? gpsPosition.lng + 0.01 : -99.1332
         };
       }
       
-      setDestinationCoords(destCoords);
+      if (!validateCoordinates(finalDestCoords.lat, finalDestCoords.lng)) {
+        alert("Coordenadas del destino no válidas");
+        return;
+      }
+      
+      setDestinationCoords(finalDestCoords);
       setReportStep(initialStep);
       
       const newReport = {
         id: `service-${Date.now()}`,
-        nombre: `Servicio: ${institucion}`,
-        institucion,
-        ubicacionUnidad,
+        nombre: `Servicio: ${safeInstitucion}`,
+        institucion: safeInstitucion,
+        ubicacionUnidad: safeUbicacion,
         usuario: authUser.username,
         fechaRegistro: new Date().toISOString(),
         tipoReporte: "instalacion",
         estatus: initialStep,
         tipoEquipo: "general",
         requiereGps: true,
-        latDestino: destCoords.lat,
-        lngDestino: destCoords.lng,
+        latDestino: finalDestCoords.lat,
+        lngDestino: finalDestCoords.lng,
         radioDestino: arrivalRadius,
         etapaActual: initialStep,
         ubicacionInicio: gpsPosition ? {
@@ -1122,51 +1397,6 @@ function MainApp({ authUser, onLogout }) {
     }
   }, [reports, updateReport]);
 
-  const handleCompleteService = useCallback((formData) => {
-    const completedReport = {
-      id: `completed-${Date.now()}`,
-      nombre: `Instalación Completada - ${institucion}`,
-      tipoArchivo: "formulario",
-      tamano: JSON.stringify(formData).length,
-      usuario: authUser.username,
-      fechaRegistro: new Date().toISOString(),
-      fechaCompletado: new Date().toISOString(),
-      tipoReporte: "instalacion",
-      estatus: "cerrado",
-      tipoEquipo: "general",
-      requiereGps: true,
-      latDestino: destinationCoords?.lat,
-      lngDestino: destinationCoords?.lng,
-      radioDestino: arrivalRadius,
-      latUltima: gpsPosition?.lat,
-      lngUltima: gpsPosition?.lng,
-      institucion,
-      ubicacionUnidad,
-      formData,
-      anexos: [],
-      firmas: {
-        ingeniero: formData.firmaEspecialista,
-        encargado: null,
-        cliente: formData.firmaCliente
-      },
-      trazabilidadGPS: formData.trazabilidadGPS || []
-    };
-    
-    addReport(completedReport);
-    setReportStep("cerrado");
-    stopGPSTracking();
-    
-    setTimeout(() => {
-      alert('Servicio completado exitosamente.');
-      setInstitucion("");
-      setUbicacionUnidad("");
-      setReportStep("inicial");
-      setDestinationCoords(null);
-      setPiezaInfo(null);
-      setFirmaInfo(null);
-    }, 500);
-  }, [institucion, authUser.username, destinationCoords, arrivalRadius, gpsPosition, addReport, stopGPSTracking, ubicacionUnidad]);
-
   const handleRequestSignature = useCallback(() => {
     setReportStep("en_espera_firma");
     
@@ -1180,10 +1410,8 @@ function MainApp({ authUser, onLogout }) {
   }, [reports, updateReport]);
 
   const handleCompleteWithSignature = useCallback((infoFirma) => {
-    setFirmaInfo(infoFirma);
-    
-    if (reports.length > 0) {
-      const latestReport = reports[0];
+    const latestReport = reports[0];
+    if (latestReport) {
       updateReport(latestReport.id, { 
         estatus: "cerrado", 
         etapaActual: "cerrado",
@@ -1203,7 +1431,6 @@ function MainApp({ authUser, onLogout }) {
       setReportStep("inicial");
       setDestinationCoords(null);
       setPiezaInfo(null);
-      setFirmaInfo(null);
       stopGPSTracking();
     }
   }, [stopGPSTracking]);
@@ -1215,7 +1442,6 @@ function MainApp({ authUser, onLogout }) {
     }
   }, [startGPSTracking, permissionRequested]);
 
-  // Renderizar flujo de servicio
   const renderServiceFlow = useCallback(() => {
     switch(reportStep) {
       case "inicial":
@@ -1280,8 +1506,7 @@ function MainApp({ authUser, onLogout }) {
                       type="button"
                       className="button button-primary"
                       onClick={() => {
-                        // Abrir formulario de instalación
-                        alert('Abrir formulario de instalación');
+                        alert('Formulario de instalación abierto');
                       }}
                     >
                       Abrir Formulario
@@ -1369,11 +1594,24 @@ function MainApp({ authUser, onLogout }) {
         );
         
       default:
-        return null;
+        return (
+          <div className="card">
+            <h2>Estado Desconocido</h2>
+            <p className="section-description">
+              El estado del servicio no es válido.
+            </p>
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => setReportStep("inicial")}
+            >
+              Volver al Inicio
+            </button>
+          </div>
+        );
     }
   }, [reportStep, institucion, ubicacionUnidad, gpsPosition, gpsError, isMobile, destinationCoords, arrivalRadius, handleStartService, handleRequestGPSPermission, handleProceedToRoute, handleArrival, handleCancelService, handleRequestSignature, handleCompleteWithSignature]);
 
-  // Títulos dinámicos actualizados
   const getAppTitle = useCallback(() => {
     switch(reportStep) {
       case "inicial": return "Alta de Servicio";
@@ -1464,7 +1702,7 @@ function MainApp({ authUser, onLogout }) {
                       type="text"
                       placeholder="Buscar por nombre, institución o ubicación..."
                       value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onChange={(e) => setSearchTerm(sanitizeInput(e.target.value))}
                     />
                   </label>
 
@@ -1533,6 +1771,8 @@ function MainApp({ authUser, onLogout }) {
                           {expandedId === report.id ? "Ocultar" : "Detalles"}
                         </button>
                       </div>
+                      
+                      {expandedId === report.id && <ReportDetails report={report} />}
                     </div>
                   ))}
                 </div>
@@ -1550,20 +1790,38 @@ function MainApp({ authUser, onLogout }) {
 function App() {
   const [authUser, setAuthUser] = useState(() => {
     const savedUser = localStorage.getItem("auth");
-    return savedUser ? JSON.parse(savedUser) : null;
+    if (savedUser) {
+      try {
+        const user = JSON.parse(savedUser);
+        if (user && user.username && user.role) {
+          return user;
+        }
+      } catch (e) {
+        console.error("Error parsing auth data:", e);
+        localStorage.removeItem("auth");
+      }
+    }
+    return null;
   });
 
+  const handleLogin = (user) => {
+    localStorage.setItem("auth", JSON.stringify(user));
+    setAuthUser(user);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem("auth");
+    setAuthUser(null);
+  };
+
   if (!authUser) {
-    return <LoginScreen onLogin={setAuthUser} />;
+    return <LoginScreen onLogin={handleLogin} />;
   }
 
   return (
     <MainApp
       authUser={authUser}
-      onLogout={() => {
-        localStorage.removeItem("auth");
-        setAuthUser(null);
-      }}
+      onLogout={handleLogout}
     />
   );
 }

@@ -1,3 +1,4 @@
+
 // utils.js - Versión mejorada
 import { haversineDistanceMeters } from "./constants";
 
@@ -33,9 +34,13 @@ export const getAddressFromCoords = async (lat, lng) => {
   }
 
   try {
-    // Primero intentar con Nominatim (gratuito)
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=es`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=es`,
+      {
+        headers: {
+          'User-Agent': 'GlecoMedical/1.0 (servicios@glecomedical.com)'
+        }
+      }
     );
     
     if (response.ok) {
@@ -45,7 +50,6 @@ export const getAddressFromCoords = async (lat, lng) => {
       }
     }
     
-    // Fallback a coordenadas formateadas
     return `Ubicación: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
   } catch (error) {
     console.warn("Error obteniendo dirección:", error.message);
@@ -59,13 +63,21 @@ export const getCoordsFromAddress = async (address) => {
     return null;
   }
 
+  const trimmedAddress = address.trim();
+  
+  // Primero intentar con Nominatim
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address.trim())}&limit=1&accept-language=es`
+      `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(trimmedAddress)}&limit=1&accept-language=es`,
+      {
+        headers: {
+          'User-Agent': 'GlecoMedical/1.0 (servicios@glecomedical.com)'
+        }
+      }
     );
     
     if (!response.ok) {
-      return null;
+      throw new Error(`HTTP ${response.status}`);
     }
     
     const data = await response.json();
@@ -74,17 +86,58 @@ export const getCoordsFromAddress = async (address) => {
       return {
         lat: parseFloat(data[0].lat),
         lng: parseFloat(data[0].lon),
-        address: data[0].display_name,
+        address: data[0].display_name || trimmedAddress,
         confidence: 1
       };
     }
     
-    return null;
-    
   } catch (error) {
-    console.warn("Error convirtiendo dirección a coordenadas:", error.message);
-    return null;
+    console.warn("Error con Nominatim:", error.message);
   }
+
+  // Segundo intento: OpenCage (si tienes API key)
+  try {
+    const apiKey = process.env.REACT_APP_OPENCAGE_API_KEY;
+    if (apiKey && apiKey !== 'demo_key') {
+      const response = await fetch(
+        `https://api.opencagedata.com/geocode/v1/json?q=${encodeURIComponent(trimmedAddress)}&key=${apiKey}&language=es&pretty=1`
+      );
+      
+      const data = await response.json();
+      
+      if (data.results && data.results.length > 0) {
+        const result = data.results[0];
+        return {
+          lat: result.geometry.lat,
+          lng: result.geometry.lng,
+          address: result.formatted || trimmedAddress,
+          confidence: result.confidence
+        };
+      }
+    }
+  } catch (error) {
+    console.warn("Error con OpenCage:", error.message);
+  }
+
+  // Fallback: Buscar coordenadas aproximadas de Mexicali si no se encuentra
+  if (trimmedAddress.toLowerCase().includes('mexicali')) {
+    return {
+      lat: 32.6633,
+      lng: -115.4678,
+      address: trimmedAddress,
+      confidence: 0.5,
+      note: 'Ubicación aproximada de Mexicali'
+    };
+  }
+
+  // Último fallback: coordenadas del centro de México
+  return {
+    lat: 19.4326,
+    lng: -99.1332,
+    address: trimmedAddress,
+    confidence: 0.1,
+    note: 'Ubicación aproximada (centro de México)'
+  };
 };
 
 // Función para obtener instrucciones móviles
