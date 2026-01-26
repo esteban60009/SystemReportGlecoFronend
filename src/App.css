@@ -1551,3 +1551,129 @@ body {
     padding: 0 !important;
   }
 }
+/* Estilos para inputs específicos */
+.institution-input {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Mapa simplificado */
+.map-section {
+  margin-top: 1.5rem;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+}
+
+.map-title {
+  padding: 0.75rem 1rem;
+  margin: 0;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 1rem;
+  color: #374151;
+}
+
+/* Métricas simplificadas */
+.gps-metrics-simplified {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.metric-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.metric-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+}
+
+.metric-icon {
+  font-size: 1.25rem;
+}
+
+.metric-content {
+  flex: 1;
+}
+
+.metric-value {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.metric-label {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+.arrival-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: #d1fae5;
+  border: 1px solid #a7f3d0;
+  border-radius: 6px;
+  margin-top: 1rem;
+}
+
+.alert-icon {
+  font-size: 1.25rem;
+}
+
+.alert-content {
+  flex: 1;
+}
+
+.alert-title {
+  font-weight: 600;
+  color: #065f46;
+}
+
+.alert-subtitle {
+  font-size: 0.875rem;
+  color: #047857;
+}
+
+.distance-hint {
+  text-align: center;
+  padding: 0.5rem;
+  font-size: 0.875rem;
+  color: #6b7280;
+  background: #f3f4f6;
+  border-radius: 4px;
+  margin-top: 1rem;
+}
+
+/* Para móviles: ocultar elementos duplicados */
+@media (max-width: 768px) {
+  .gps-subtitle,
+  .destination-status {
+    display: none;
+  }
+  
+  .destination-content {
+    padding: 0.75rem;
+  }
+  
+  .destination-name {
+    font-size: 1rem;
+  }
+  
+  .destination-location {
+    font-size: 0.875rem;
+  }
+}
