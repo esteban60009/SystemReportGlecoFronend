@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 
 export const useResponsive = () => {
@@ -8,6 +7,7 @@ export const useResponsive = () => {
   );
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
   const [screenSize, setScreenSize] = useState(window.innerWidth);
+  const [hasTouch, setHasTouch] = useState('ontouchstart' in window || navigator.maxTouchPoints > 0);
 
   useEffect(() => {
     const handleResize = () => {
@@ -22,5 +22,14 @@ export const useResponsive = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  return { isMobile, isTablet, isDesktop, screenSize };
+  return { 
+    isMobile, 
+    isTablet, 
+    isDesktop, 
+    screenSize, 
+    hasTouch,
+    isMobileOrTablet: isMobile || isTablet
+  };
 };
+
+export default useResponsive;

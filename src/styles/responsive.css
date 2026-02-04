@@ -1,0 +1,498 @@
+/* src/styles/responsive.css - Media queries responsivos */
+
+/* ==================== TABLETS (768px - 1023px) ==================== */
+@media (max-width: 1023px) {
+  .app-main {
+    padding: var(--spacing-lg);
+  }
+  
+  .card {
+    padding: var(--spacing-md);
+  }
+  
+  .header-right {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  
+  .user-chip {
+    order: 1;
+  }
+  
+  .logout-button {
+    order: 2;
+  }
+  
+  .distance-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .action-buttons .button {
+    width: 100%;
+  }
+}
+
+/* ==================== MOBILE (480px - 767px) ==================== */
+@media (max-width: 767px) {
+  .app {
+    padding: 0;
+  }
+  
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+  }
+  
+  .header-title h1 {
+    font-size: var(--font-size-xl);
+    text-align: center;
+  }
+  
+  .app-subtitle {
+    text-align: center;
+    font-size: var(--font-size-xs);
+  }
+  
+  .header-right {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  
+  .user-chip {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .app-main {
+    padding: var(--spacing-md);
+  }
+  
+  .card {
+    padding: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+    border-radius: var(--border-radius);
+  }
+  
+  h2 {
+    font-size: var(--font-size-lg);
+  }
+  
+  .section-description {
+    font-size: var(--font-size-xs);
+  }
+  
+  /* Formularios móviles */
+  .field-group {
+    flex-direction: column;
+  }
+  
+  .field input,
+  .field select,
+  .field textarea {
+    font-size: 16px; /* Evita zoom en iOS */
+    padding: 12px;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .button {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+  }
+  
+  .button.small {
+    padding: 10px;
+    font-size: 14px;
+  }
+  
+  /* GPS Panel móvil */
+  .gps-header {
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+  
+  .address-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .address-icon {
+    font-size: 1.5rem;
+  }
+  
+  /* Distance Info móvil */
+  .distance-info-card {
+    margin: var(--spacing-md) 0;
+    padding: var(--spacing-md);
+  }
+  
+  .distance-metrics {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
+  
+  .metric-item {
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-md);
+    background: white;
+    border-radius: var(--border-radius);
+    border: 1px solid var(--gray-200);
+  }
+  
+  .metric-value {
+    font-size: 1.25rem;
+    margin: 0;
+  }
+  
+  /* Destination Info móvil */
+  .destination-info {
+    padding: var(--spacing-md);
+  }
+  
+  .destination-content {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--spacing-sm);
+  }
+  
+  .destination-icon {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+  }
+  
+  /* Progress Steps móvil */
+  .progress-steps {
+    margin: var(--spacing-md) 0;
+    padding: 0 var(--spacing-sm);
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+  
+  .step-container {
+    min-width: 70px;
+    flex: 0 0 auto;
+  }
+  
+  .step-circle {
+    width: 32px;
+    height: 32px;
+    font-size: var(--font-size-xs);
+  }
+  
+  .step-label {
+    font-size: 0.7rem;
+    max-width: 70px;
+  }
+  
+  /* Info Notice móvil */
+  .info-notice {
+    flex-direction: column;
+    text-align: center;
+    padding: var(--spacing-md);
+  }
+  
+  .notice-icon {
+    font-size: 1.5rem;
+  }
+  
+  /* Toolbar móvil */
+  .toolbar-group {
+    flex-direction: column;
+  }
+  
+  .field-inline {
+    min-width: 100%;
+  }
+  
+  /* Reports list móvil */
+  .reports-list {
+    max-height: 400px;
+  }
+  
+  .report-item-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-sm);
+  }
+  
+  .report-item-meta .button {
+    width: 100%;
+    align-self: stretch;
+    margin-top: var(--spacing-sm);
+  }
+  
+  /* Map section móvil */
+  .map-section {
+    margin: 0 calc(-1 * var(--spacing-md));
+  }
+  
+  .map-title {
+    padding: 0 var(--spacing-md) var(--spacing-sm);
+    font-size: var(--font-size-base);
+  }
+  
+  /* Login screen móvil */
+  .login-layout {
+    padding: var(--spacing-sm);
+  }
+  
+  .login-card {
+    border-radius: var(--border-radius);
+  }
+  
+  .login-header {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+  
+  .login-header h1 {
+    font-size: var(--font-size-xl);
+  }
+  
+  .login-form {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+  
+  .login-form h2 {
+    font-size: var(--font-size-lg);
+  }
+  
+  /* Ocultar elementos no críticos en móvil */
+  .gps-subtitle,
+  .destination-status,
+  .metric-label.long,
+  .user-role {
+    display: none;
+  }
+  
+  /* Status badge móvil */
+  .report-status {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+  }
+  
+  /* Details móvil */
+  .detail-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-xs);
+  }
+  
+  .detail-label,
+  .detail-value {
+    text-align: left;
+    width: 100%;
+  }
+  
+  .status-change-container {
+    flex-direction: column;
+  }
+  
+  .status-select,
+  .status-change-container .button {
+    width: 100%;
+  }
+}
+
+/* ==================== MOBILE PEQUEÑO (hasta 479px) ==================== */
+@media (max-width: 479px) {
+  .app-header {
+    padding: var(--spacing-sm);
+  }
+  
+  .header-title h1 {
+    font-size: 1.1rem;
+  }
+  
+  .app-subtitle {
+    font-size: 0.75rem;
+  }
+  
+  .user-chip {
+    padding: var(--spacing-sm);
+  }
+  
+  .user-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: var(--font-size-xs);
+  }
+  
+  .user-name {
+    font-size: 0.85rem;
+  }
+  
+  .card {
+    padding: var(--spacing-sm);
+    border-radius: 8px;
+  }
+  
+  .field span {
+    font-size: 0.875rem;
+  }
+  
+  .checkbox-label span {
+    font-size: 0.9rem;
+  }
+  
+  /* Progress steps muy pequeño */
+  .step-container {
+    min-width: 60px;
+  }
+  
+  .step-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+  
+  .step-label {
+    font-size: 0.65rem;
+    max-width: 60px;
+  }
+  
+  /* Scroll suave para móviles */
+  * {
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Evitar zoom en inputs */
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+  
+  /* Botones más grandes para tocar */
+  .button {
+    min-height: 44px; /* Tamaño mínimo recomendado para tocar */
+  }
+}
+
+/* ==================== ORIENTACIÓN LANDSCAPE ==================== */
+@media (max-width: 767px) and (orientation: landscape) {
+  .app-header {
+    flex-direction: row;
+    padding: var(--spacing-sm);
+  }
+  
+  .header-title {
+    flex: 1;
+  }
+  
+  .header-right {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+  
+  .user-chip {
+    width: auto;
+  }
+  
+  .app-main {
+    padding: var(--spacing-sm);
+  }
+  
+  .card {
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  /* Ajustar altura de mapa en landscape */
+  .map-container {
+    height: 250px !important;
+  }
+  
+  /* Reducir padding en login landscape */
+  .login-layout {
+    padding: var(--spacing-xs);
+  }
+  
+  .login-card {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+}
+
+/* ==================== PANTALLAS MUY GRANDES ==================== */
+@media (min-width: 1400px) {
+  .app-main {
+    max-width: 1400px;
+  }
+  
+  .card {
+    padding: var(--spacing-xl);
+  }
+}
+
+/* ==================== IMPRESIÓN ==================== */
+@media print {
+  .app-header,
+  .button,
+  .logout-button,
+  .gps-panel .button,
+  .form-actions,
+  .toolbar,
+  .report-item-meta .button,
+  .map-section,
+  .gps-inactive .button {
+    display: none !important;
+  }
+  
+  .app-main {
+    padding: 0;
+  }
+  
+  .card {
+    box-shadow: none;
+    border: 1px solid #ccc;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  
+  body {
+    background: white;
+    color: black;
+    font-size: 12pt;
+  }
+  
+  a {
+    color: black;
+    text-decoration: underline;
+  }
+  
+  /* Asegurar que el contenido sea legible al imprimir */
+  .destination-info,
+  .gps-panel,
+  .info-notice,
+  .distance-info-card {
+    background: white !important;
+    border: 1px solid #ccc !important;
+  }
+  
+  /* Mostrar URLs en enlaces */
+  a[href]:after {
+    content: " (" attr(href) ")";
+    font-size: 10pt;
+    color: #666;
+  }
+}

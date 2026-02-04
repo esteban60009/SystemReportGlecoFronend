@@ -1,4 +1,3 @@
-
 import { useMemo, useState, useCallback } from 'react';
 
 function useReportsManagement(initialReports = []) {

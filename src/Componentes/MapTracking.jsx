@@ -1,8 +1,8 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, Circle, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import './MapTracking.css';
 
 // Fix para los iconos de Leaflet
 delete L.Icon.Default.prototype._getIconUrl;
@@ -35,6 +35,7 @@ const MapTracking = ({
   const mapRef = useRef(null);
   const [zoom, setZoom] = useState(15);
   const [routePoints, setRoutePoints] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   // Iconos personalizados
   const currentIcon = new L.Icon({
@@ -55,28 +56,102 @@ const MapTracking = ({
     shadowSize: [41, 41]
   });
 
+  // Función para obtener ruta real usando OSRM
+  // Componentes/MapTracking.jsx - Modifica la función getRealRoute
+const getRealRoute = async (start, end) => {
+  try {
+    // Importar módulo de routing
+    const { routingService } = await import('../Servicios/routing');
+    
+    if (routingService && typeof routingService.getBestRoute === 'function') {
+      const route = await routingService.getBestRoute(start, end);
+      if (route && route.coordinates) {
+        return route.coordinates;
+      }
+    } else {
+      console.warn('routingService.getBestRoute no es una función, usando fallback');
+    }
+  } catch (error) {
+    console.error("Error obteniendo ruta:", error);
+  }
+  
+  // Fallback a línea recta
+  return [
+    [start.lat, start.lng],
+    [end.lat, end.lng]
+  ];
+};
+
+// También puedes agregar una función para mostrar información de Google Maps
+const renderGoogleMapsInfo = () => {
+  return (
+    <div className="google-maps-attribution">
+      <small>
+        <img 
+          src="https://www.google.com/images/poweredby_transparent/poweredby_google_on_white.png" 
+          alt="Powered by Google" 
+          style={{ height: '14px', verticalAlign: 'middle', marginRight: '5px' }}
+        />
+        Map data © Google
+      </small>
+    </div>
+  );
+};
+
+// Agrega esto en el return del componente, por ejemplo en la leyenda:
+{/* ... */}
+<div className="map-legend">
+  {/* ... elementos existentes ... */}
+  {renderGoogleMapsInfo()}
+</div>
+
   // Actualizar ruta cuando cambian las posiciones
   useEffect(() => {
-    if (currentPosition && destination) {
-      const newRoute = [
-        [currentPosition.lat, currentPosition.lng],
-        [destination.lat, destination.lng]
-      ];
-      setRoutePoints(newRoute);
-      
-      // Ajustar zoom para ver ambos puntos
-      if (mapRef.current) {
-        const bounds = L.latLngBounds(newRoute);
-        mapRef.current.fitBounds(bounds, { padding: [50, 50] });
+    const updateRoute = async () => {
+      if (currentPosition && destination) {
+        setLoading(true);
+        
+        try {
+          // Intentar obtener ruta real
+          const realRoute = await getRealRoute(currentPosition, destination);
+          
+          if (realRoute) {
+            setRoutePoints(realRoute);
+            
+            // Ajustar mapa para mostrar toda la ruta
+            if (mapRef.current) {
+              const bounds = L.latLngBounds(realRoute);
+              mapRef.current.fitBounds(bounds, { padding: [50, 50] });
+            }
+          } else {
+            // Fallback a línea recta
+            const fallbackRoute = [
+              [currentPosition.lat, currentPosition.lng],
+              [destination.lat, destination.lng]
+            ];
+            setRoutePoints(fallbackRoute);
+            
+            if (mapRef.current) {
+              const bounds = L.latLngBounds(fallbackRoute);
+              mapRef.current.fitBounds(bounds, { padding: [50, 50] });
+            }
+          }
+        } catch (error) {
+          console.error("Error actualizando ruta:", error);
+        } finally {
+          setLoading(false);
+        }
       }
-    }
+    };
+    
+    updateRoute();
   }, [currentPosition, destination]);
 
   // Calcular distancia entre puntos
   const calculateDistance = () => {
     if (!currentPosition || !destination) return null;
     
-    const R = 6371e3; // metros
+    const R = 6371e3; // Radio de la Tierra en metros
     const φ1 = currentPosition.lat * Math.PI/180;
     const φ2 = destination.lat * Math.PI/180;
     const Δφ = (destination.lat - currentPosition.lat) * Math.PI/180;
@@ -94,10 +169,21 @@ const MapTracking = ({
 
   if (!currentPosition) {
     return (
-      <div className="map-container" style={{ height: `${height}px` }}>
+      <div className="map-tracking-container">
         <div className="loading-map">
           <div className="spinner"></div>
-          <p>Cargando mapa...</p>
+          <p>Cargando ubicación...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="map-tracking-container">
+        <div className="loading-map">
+          <div className="spinner"></div>
+          <p>Calculando ruta...</p>
         </div>
       </div>
     );
@@ -109,17 +195,19 @@ const MapTracking = ({
       {distance && (
         <div className="distance-summary">
           <div className="distance-item">
-            <span className="distance-label">Distancia:</span>
+            <span className="distance-label">Distancia</span>
             <span className="distance-value">{(distance / 1000).toFixed(2)} km</span>
           </div>
+          
           <div className="distance-item">
-            <span className="distance-label">Tiempo estimado:</span>
+            <span className="distance-label">Tiempo estimado</span>
             <span className="distance-value">
               {Math.max(1, Math.round(distance / (13.9 * 60)))} min
             </span>
           </div>
+          
           <div className="distance-item">
-            <span className="distance-label">Radio de llegada:</span>
+            <span className="distance-label">Radio de llegada</span>
             <span className="distance-value">{arrivalRadius} m</span>
           </div>
         </div>
@@ -132,6 +220,8 @@ const MapTracking = ({
           zoom={zoom}
           style={{ height: '100%', width: '100%' }}
           whenCreated={mapInstance => { mapRef.current = mapInstance; }}
+          scrollWheelZoom={true}
+          zoomControl={true}
         >
           <MapUpdater 
             center={[currentPosition.lat, currentPosition.lng]} 
@@ -141,6 +231,7 @@ const MapTracking = ({
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            maxZoom={19}
           />
           
           {/* Marcador de posición actual */}
@@ -149,11 +240,16 @@ const MapTracking = ({
             icon={currentIcon}
           >
             <Popup>
-              <strong>Tu ubicación actual</strong><br />
-              {currentPosition.address || 'Posición actual'}
-              {currentPosition.accuracy && (
-                <><br /><small>Precisión: ±{currentPosition.accuracy.toFixed(0)}m</small></>
-              )}
+              <div>
+                <strong>📍 Tu ubicación actual</strong><br />
+                {currentPosition.address || 'Posición actual'}
+                {currentPosition.accuracy && (
+                  <><br /><small>Precisión: ±{currentPosition.accuracy.toFixed(0)}m</small></>
+                )}
+                {currentPosition.isMoving && (
+                  <><br /><small>🔄 En movimiento</small></>
+                )}
+              </div>
             </Popup>
           </Marker>
 
@@ -165,8 +261,10 @@ const MapTracking = ({
                 icon={destinationIcon}
               >
                 <Popup>
-                  <strong>Destino del servicio</strong><br />
-                  {destination.address || 'Destino'}
+                  <div>
+                    <strong>🎯 Destino del servicio</strong><br />
+                    {destination.address || 'Destino'}
+                  </div>
                 </Popup>
               </Marker>
 
@@ -178,7 +276,8 @@ const MapTracking = ({
                   color: '#3b82f6', 
                   fillColor: '#3b82f6',
                   fillOpacity: 0.1,
-                  weight: 2
+                  weight: 2,
+                  dashArray: '5, 5'
                 }}
               />
 
@@ -189,7 +288,7 @@ const MapTracking = ({
                     color: '#ef4444', 
                     weight: 4, 
                     opacity: 0.7,
-                    dashArray: '10, 10'
+                    dashArray: routePoints.length > 2 ? null : '10, 10'
                   }}
                   positions={routePoints}
                 />

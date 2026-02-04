@@ -16,7 +16,8 @@
 16.- AGREGAR APARTADO DE SERVICIO DE PROVEEDOR
 17.- ANEXOS POR EQUIPO OPCIONALES(sistemas)
 18.- Incluir mas estatus para no influir en kpis de Area 
-
+19.- Notificaciones por estatus 
+20. Agrupar servicios 
 
 carpetas
 ingenieria
